@@ -158,7 +158,7 @@ label.f input:focus{outline:2px solid var(--accent);outline-offset:0;border-colo
 <main class="wrap">
   <section class="intro">
     <h1>Layanan Pemesanan Paket Data Internet</h1>
-    <p>Silakan pilih paket yang diinginkan dan masukkan nomor tujuan. Rincian pesanan akan diteruskan dalam bentuk struk melalui WhatsApp Karinnara Store untuk diproses.</p>
+    <p>Silakan pilih paket yang diinginkan dan masukkan nomor tujuan. Rincian pesanan akan diteruskan melalui WhatsApp untuk diproses.</p>
   </section>
 
   <section class="finder" aria-labelledby="finder-h">
@@ -453,7 +453,7 @@ function buildStruk(forWA) {
     line
   ];
   const body = rows.join('\n');
-  const closing = 'Halo kak, saya mau order paket di atas. Mohon info pembayarannya.';
+  const closing = 'Halo, saya mau order paket di atas. Mohon info pembayarannya.';
   return (forWA ? '```\n' + body + '\n```' : body) + '\n\n' + closing;
 }
 
@@ -520,7 +520,7 @@ $('#ord-send').addEventListener('click', e => { if (!validate()) { e.preventDefa
 $('#ord-copy').onclick = () => copy(buildStruk(true), 'Struk disalin');
 $('#copy-wa').onclick = () => copy(fmtWA(STORE.wa), 'Nomor WhatsApp disalin');
 
-$('#hdr-wa').href = 'https://wa.me/' + STORE.wa + '?text=' + encodeURIComponent('Halo ' + STORE.name.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()) + ', saya mau tanya paket kuota.');
+$('#hdr-wa').href = 'https://wa.me/' + STORE.wa + '?text=' + encodeURIComponent('Halo, saya mau tanya paket kuota.');
 $('#ft-wa').textContent = fmtWA(STORE.wa);
 
 chipRow($('#rec-dur'), BUCKETS.map(b => ({ v:b.k, t:b.label })), 'recDur', renderRecs);
