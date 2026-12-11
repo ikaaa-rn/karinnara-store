@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Karinnara Store - pemesanan paket data internet Telkomsel, by.U, Axis, Indosat, Tri, XL dan Smartfren via WhatsApp.">
+<title>Karinnara Store</title>
+<meta name="claude:search" content="Web order paket kuota internet Karinnara Store untuk Telkomsel, by.U, Axis, Indosat, Tri, XL dan Smartfren. Pembeli memfilter paket berdasarkan provider, masa aktif dan harga, melihat rekomendasi paket termurah antar provider, lalu mengirim pesanan ke WhatsApp dalam bentuk struk. Tampilan putih, bersih, seperti katalog toko pulsa online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: header toko → panel "cari termurah" → tab provider + filter → katalog dikelompokkan per masa aktif → sheet order berisi struk WA */
+:root{
+  --bg:#ffffff; --surface:#f6f8f7; --line:#e4e9e7; --ink:#15201c; --muted:#62706b;
+  --accent:#0d7a5f; --accent-soft:#e6f4ef; --accent-ink:#ffffff;
+  --best:#b4530a; --best-soft:#fff3e6; --warn:#9a5b00; --warn-soft:#fff6e0; --off:#a9b3af;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:14px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.02em;flex:none}
+.brand b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.wa-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.wa-btn svg{width:16px;height:16px}
+
+/* intro */
+.intro{padding-block:28px 8px}
+.intro h1{font-size:clamp(24px,4.5vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.intro p{margin:0;color:var(--muted);max-width:60ch}
+
+/* finder */
+.finder{margin-block:20px 8px;border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--surface)}
+.finder h2{font-size:16px;margin:0 0 2px;font-weight:800}
+.finder .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.frow{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-bottom:10px}
+.frow>span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:88px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.rec{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.rec:hover{border-color:var(--accent)}
+.rank{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12px;display:grid;place-items:center}
+.rec:first-child .rank{background:var(--accent);color:#fff}
+.rec .t{font-weight:700;font-size:14px}
+.rec .m{font-size:12px;color:var(--muted)}
+.rec .p{font-weight:800;font-size:15px;margin-top:2px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+
+/* catalog controls */
+.cat-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
+.cat-hd h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.count{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:14px 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+.tab .dot{width:8px;height:8px;border-radius:50%}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:8px 4px}
+.filters .chips{flex:1 1 auto}
+.sel{display:flex;gap:8px;flex-wrap:wrap}
+select{appearance:none;border:1px solid var(--line);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2362706b' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:10px;padding:8px 32px 8px 12px;font-size:13px;font-weight:600}
+
+/* product grid */
+.group{margin-top:22px}
+.group h3{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.group h3 small{font-weight:600;letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.card{position:relative;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:0;min-width:0;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card .pv{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.card .pv .dot{width:7px;height:7px;border-radius:50%}
+.card .q{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2;margin-top:3px}
+.card .q.long{font-size:13px}
+.card .sn{font-size:10.5px;color:var(--muted);font-weight:600}
+.card .sn:empty{display:none}
+.card .d{font-size:11.5px;color:var(--muted)}
+.card .pr{font-size:14px;font-weight:800;margin-top:4px}
+.card .pg{font-size:10px;color:var(--muted)}
+.badge{margin-left:auto;font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:1px 5px;background:var(--best-soft);color:var(--best)}
+.card.closed{opacity:.55;cursor:not-allowed}
+.card.closed:hover{transform:none;border-color:var(--line)}
+.badge.off{background:var(--surface);color:var(--muted)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.none{padding:40px 0;text-align:center;color:var(--muted)}
+
+footer{margin-top:48px;border-top:1px solid var(--line);padding-block:24px 32px;color:var(--muted);font-size:13px}
+.ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.copyline{display:flex;align-items:center;gap:8px}
+.copyline b{color:var(--ink);user-select:all}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
+
+/* order sheet */
+dialog{border:0;padding:0;border-radius:20px;width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(10,30,25,.25)}
+dialog::backdrop{background:rgba(15,25,22,.45)}
+.sheet{padding:20px;display:flex;flex-direction:column;gap:14px}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sh-top h3{margin:0;font-size:18px;font-weight:800}
+.sh-top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.x{border:0;background:var(--surface);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.sel-pkg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.sel-pkg b{font-size:16px}
+.sel-pkg .pr{font-weight:800;font-size:18px;color:var(--accent)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
+label.f input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:500}
+label.f input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.hint{font-size:12px;font-weight:500;color:var(--muted)}
+.hint.warn{color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:8px}
+.hint.err{color:#b42318}
+.struk{font-family:var(--mono);font-size:12px;line-height:1.55;background:var(--surface);border:1px dashed #c8d1ce;border-radius:12px;padding:14px;white-space:pre-wrap;overflow-x:auto;margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .wa-btn{flex:1 1 auto;justify-content:center;padding:12px 16px;font-size:14px}
+.actions .ghost{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:12px 16px;font-weight:700;font-size:14px}
+.wa-btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:50}
+
+@media (max-width:520px){
+  .frow{grid-template-columns:1fr;gap:6px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .card{padding:8px}
+  .card .q{font-size:15px}
+  .wa-btn .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3.5" height="18" rx="1" opacity=".45"/></svg></div>
+      <div><b>Karinnara Store</b><small>Kuota internet semua provider</small></div>
+    </div>
+    <a class="wa-btn" id="hdr-wa" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.2.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.6-.1l1.9.9c.3.1.4.2.5.3 0 .2 0 .8-.2 1.4z"/></svg>
+      <span class="lbl">Chat WhatsApp</span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Layanan Pemesanan Paket Data Internet</h1>
+    <p>Silakan pilih paket yang diinginkan dan masukkan nomor tujuan. Rincian pesanan akan diteruskan dalam bentuk struk melalui WhatsApp Karinnara Store untuk diproses.</p>
+  </section>
+
+  <section class="finder" aria-labelledby="finder-h">
+    <h2 id="finder-h">Cari paket paling murah</h2>
+    <p class="sub">Bandingkan semua provider sekaligus. Pilih masa aktif dan kuota minimal yang kamu butuhkan.</p>
+    <div class="frow"><span>Masa aktif</span><div class="chips" id="rec-dur"></div></div>
+    <div class="frow"><span>Kuota min.</span><div class="chips" id="rec-gb"></div></div>
+    <div class="frow"><span>Urutkan</span><div class="chips" id="rec-mode"></div></div>
+    <div class="recs" id="recs"></div>
+  </section>
+
+  <section aria-labelledby="cat-h">
+    <div class="cat-hd">
+      <h2 id="cat-h">Daftar paket</h2>
+      <span class="count num" id="count"></span>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="filters">
+      <div class="chips" id="f-dur" aria-label="Filter masa aktif"></div>
+      <div class="sel">
+        <select id="f-price" aria-label="Filter harga">
+          <option value="all">Semua harga</option>
+          <option value="0-15000">Sampai Rp15rb</option>
+          <option value="15001-30000">Rp15rb – 30rb</option>
+          <option value="30001-60000">Rp30rb – 60rb</option>
+          <option value="60001-9999999">Di atas Rp60rb</option>
+        </select>
+        <select id="f-sort" aria-label="Urutkan">
+          <option value="dur">Masa aktif tercepat</option>
+          <option value="price">Harga termurah</option>
+          <option value="pgb">Paling hemat (Rp/GB)</option>
+          <option value="gb">Kuota terbesar</option>
+        </select>
+      </div>
+    </div>
+    <div id="catalog"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap ft">
+    <div><b style="color:var(--ink)">Karinnara Store</b><br>Harga bisa berubah sewaktu-waktu mengikuti provider.</div>
+    <div class="copyline">WhatsApp <b class="num" id="ft-wa"></b><button class="mini" id="copy-wa" type="button">Salin</button></div>
+  </div>
+</footer>
+
+<dialog id="order" aria-labelledby="ord-title">
+  <form class="sheet" id="ord-form" novalidate>
+    <div class="sh-top">
+      <div><h3 id="ord-title">Pesan paket</h3><p>Cek lagi sebelum kirim ke WhatsApp</p></div>
+      <button class="x" type="button" id="ord-close" aria-label="Tutup">×</button>
+    </div>
+    <div class="sel-pkg">
+      <div><div class="hint" id="ord-pv"></div><b id="ord-pkg"></b></div>
+      <div class="pr num" id="ord-price"></div>
+    </div>
+    <label class="f">Nomor HP tujuan
+      <input id="ord-num" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0812xxxxxxxx">
+      <span class="hint" id="ord-num-hint">Pastikan nomornya benar ya, kuota tidak bisa dipindah.</span>
+    </label>
+    <label class="f">Nama pemesan <span class="hint">(opsional)</span>
+      <input id="ord-name" type="text" autocomplete="name" placeholder="Nama kamu">
+    </label>
+    <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700">Pembayaran
+      <div class="chips" id="ord-pay"></div>
+      <span class="hint" id="ord-pay-hint"></span>
+    </div>
+    <pre class="struk" id="ord-struk" aria-label="Pratinjau struk"></pre>
+    <div class="actions">
+      <a class="wa-btn" id="ord-send" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.2.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.6-.1l1.9.9c.3.1.4.2.5.3 0 .2 0 .8-.2 1.4z"/></svg>
+        Kirim ke WhatsApp
+      </a>
+      <button class="ghost" type="button" id="ord-copy">Salin struk</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ====== PENGATURAN TOKO — ganti nomor WA di sini (format 62…) ====== */
+const STORE = { name: 'KARINNARA STORE', wa: '62895334242216' };
+
+const R = (g, d, p, o = {}) => ({ g, d, p, ...o });
+const PROV = {
+  tsel: { name: 'Telkomsel', color: '#c8102e', prefix: ['0811','0812','0813','0821','0822','0823','0851','0852','0853'], items: [
+    R(1,1,11000),R(2.5,5,15000,{n:'FLASH'}),R(3,5,16000,{n:'FLASH'}),
+    R(1,3,14000),R(2,3,14000,{n:'FLASH'}),R(5,3,29000),R(10,3,55000),
+    R(1,7,15000),R(2,7,25000),R(3,7,26000),R(5,7,31000),R(7,7,28000,{n:'FLASH'}),R(10,7,62000),
+    R(1,30,14000),R(2,30,24000),R(3,30,30000,{n:'FLASH'}),R(4,30,41500),R(5,30,42500,{n:'FLASH'}),R(6,30,43000,{n:'FLASH'}),R(7,30,44000,{n:'FLASH'}),R(8,30,45000,{n:'FLASH'}),R(9,30,50000,{n:'FLASH'}),R(10,30,51000,{n:'FLASH'}),R(11,30,52000,{n:'FLASH'}),R(12,30,61000,{n:'FLASH'}),R(14,30,62000,{n:'FLASH'}),R(15,30,63000,{n:'FLASH'}),R(18,30,80000,{n:'FLASH'}),R(25,30,83000,{n:'FLASH'}),R(30,30,92000,{n:'FLASH'}),R(40,30,112000,{n:'FLASH'}),R(45,30,118000,{n:'FLASH'}),R(50,30,113000,{n:'FLASH'}),
+    R(7,7,25000,{n:'Best Deal',k:1}),R(11,7,28000,{n:'Best Deal',k:1}),R(20,14,51000,{n:'Best Deal',k:1}),R(40,14,76000,{n:'Best Deal',k:1}),R(10,28,49000,{n:'Best Deal',k:1}),R(20,28,56000,{n:'Best Deal',k:1}),R(30,28,76000,{n:'Best Deal',k:1}),R(50,28,100000,{n:'Best Deal',k:1}),R(2,30,23000,{n:'Best Deal',k:1})
+  ]},
+  byu: { name: 'by.U', color: '#1597b0', prefix: ['0811','0812','0813','0821','0822','0823','0851','0852','0853'], items: [
+    R(1,1,10500),R(2,1,11000),R(3,1,11000),R(10,1,12000),
+    R(6,2,14000),R(7.5,5,17000),R(11,20,51000),
+    R(2,3,18000,{n:'Data Jajan'}),R(3,3,15000),R(4,3,15500),R(6,3,16000),
+    R(3,14,20000),R(4,14,27000,{n:'Data Jajan'}),R(7,14,28000),R(11,14,49000),
+    R(3,7,15000),R(4,7,15500),R(5,7,17000),R(6.5,7,21000),R(7.5,7,22000,{n:'Data Jajan'}),
+    R(1,30,39000),R(3,30,39500),R(4,30,40000),R(6,30,40500),R(7,30,41000),R(9,30,47000),R(12,30,75000),R(14,30,77000),R(20,30,74000),R(23,30,76000),R(50,30,99000),R(75,30,150000)
+  ]},
+  axis: { name: 'Axis', color: '#6b3fc0', prefix: ['0831','0832','0833','0838'], items: [
+    R(10,1,11000,{n:'AIGO Mini'}),R(15,1,12000),
+    R(5,2,13000),R(7,2,13500),R(10,2,14000),R(15,2,16000),
+    R(3,3,15500),R(7,3,15000),R(10,3,17000),R(12.5,3,21000),R(13,3,21000,{c:1}),R(25,3,22000),R(60,3,27000,{l:'30GB + 30GB 5G'}),
+    R(7,5,17000),R(8,5,20000),R(10,5,21000),R(15,5,26000),R(16,5,27000),R(24,5,30000),R(25,5,31000),R(45,5,36000),R(50,5,37000),
+    R(6,7,23000),R(14,7,25000),R(17,7,30000),R(23,7,35000),R(33,7,40000),R(45,7,50000,{n:'BRONET 5G'}),R(75,7,51000,{n:'BRONET 5G'}),
+    R(7,14,26000),R(12,14,35000),R(15,14,40000),R(34,14,59000),R(40,14,68000,{n:'BRONET 5G'}),
+    R(7,28,34000,{n:'AIGO'}),R(10,28,37000,{n:'AIGO'}),R(15,28,48000,{n:'BRONET'}),R(23,28,52000,{n:'AIGO'}),R(30,28,67000,{n:'AIGO'}),R(45,28,82000,{n:'AIGO'}),R(65,28,93000,{n:'AIGO'}),R(100,28,113000,{n:'AIGO'}),R(150,28,137000,{n:'AIGO'}),
+    R(2,30,19000),R(3,30,27000),R(4,30,33000),R(5,30,42000),R(6,30,50000),R(8,30,68000),R(5,30,30500,{l:'4GB + 1GB Apps'}),R(6,30,37000,{l:'5GB + 1GB Apps'}),
+    R(8,3,15000,{n:'BRONET GO'}),R(10,3,16500,{n:'BRONET GO'}),R(6,5,17000,{n:'BRONET GO'}),R(14,5,23000,{n:'BRONET GO'}),R(19,5,26000,{n:'BRONET GO'}),R(35,5,38000,{n:'BRONET GO'}),
+    R(8,7,21000,{n:'BRONET GO'}),R(27,7,36000,{n:'BRONET GO'}),R(40,7,41000,{n:'BRONET GO'}),
+    R(7,14,26000,{n:'BRONET GO'}),R(10,14,31000,{n:'BRONET GO'}),R(13,14,36000,{n:'BRONET GO'}),R(29,14,51000,{n:'BRONET GO'}),R(70,14,76000,{n:'BRONET GO'}),R(150,14,101000,{n:'BRONET GO'}),
+    R(22,28,60000,{n:'BRONET GO'}),R(28,28,70000,{n:'BRONET GO'}),R(36,28,79000,{n:'BRONET GO'})
+  ]},
+  indosat: { name: 'Indosat', color: '#d9a400', prefix: ['0814','0815','0816','0855','0856','0857','0858'], items: [
+    R(1,1,8000,{n:'Yellow'}),R(1.5,1,11000),R(2,1,11000,{c:1}),R(3,1,11500),R(5,1,12000),R(7,1,12500),
+    R(1,2,8500,{n:'Yellow'}),R(5,2,13000),R(6,2,15000),R(9,2,16000),
+    R(1.5,3,16500),R(3,3,16000),R(4,3,17000),R(5,3,18000),R(6,3,18500),R(10,3,19000),R(20,3,22000),
+    R(3.5,5,18500),R(4,5,18000),R(5,5,19000),R(6,5,19500),R(7,5,21000),R(8,5,21500),R(9,5,22000),R(10,5,22500),R(30,5,36000),
+    R(5,7,23000),R(7,7,25500),R(9,7,26000),R(13,7,26500),R(15,7,33000),R(17,7,34000),R(22,7,35000),R(100,7,50000),
+    R(3,14,30000),R(7,14,30500),R(8,14,31000),R(10,14,36000),R(12,14,36500),R(14,14,49000),
+    R(6.5,28,36500),R(7,28,37000),R(9,28,39500),R(10,28,40000),R(14,28,52000),R(15,28,49000),R(16,28,50000),R(18,28,58000),R(22,28,59000),R(24,28,60000),R(25,28,69000),R(30,28,71000),R(36,28,78000),R(40,28,79000),R(42,28,89000),R(50,28,90000),R(65,28,98000),R(66,28,99000),R(70,28,100000),R(100,28,110000),R(150,28,146000),
+    R(3,30,20000),R(4,30,26000),R(5,30,31000),R(6,30,37000),R(7,30,42000),R(8,30,48000),R(12,30,53000,{l:'10GB + 2GB 5G'}),R(22,30,78000,{l:'15GB + 7GB 5G'}),R(26,30,72000,{l:'16GB + 10GB 5G'}),R(37,30,85000,{l:'25GB + 12GB 5G'})
+  ]},
+  tri: { name: 'Tri', color: '#b4236b', prefix: ['0895','0896','0897','0898','0899'], items: [
+    R(10,1,10000),R(10,2,14000),R(15,2,15000),R(16,2,17000),R(7,5,17000),R(20,3,20000,{b:1}),R(12,5,22000),R(6,7,22000),R(15,7,25000,{b:1}),
+    R(5,28,25000),R(8,14,28000),R(10,14,33000),R(7,28,31000),R(12,14,33000),R(25,7,35000,{b:1}),R(10,28,36000),R(15,28,48000),R(25,14,53000),
+    R(23,28,57000,{b:1}),R(28,28,68000),R(36,28,77000),R(70,28,95000,{b:1}),R(66,28,90000,{b:1}),R(100,28,110000,{b:1}),R(150,28,120000,{b:1}),R(250,28,205000)
+  ]},
+  xl: { name: 'XL', color: '#1f5fbf', prefix: ['0817','0818','0819','0859','0877','0878'], items: [
+    R(7,28,34000),R(10,28,43000),R(15,28,45000),R(22,28,55000),R(28,28,67000),R(33,14,67000),R(60,14,72000),
+    R(4,5,15000),R(10,5,20000),R(5,14,20000),R(7,10,22000),R(9,10,25000,{b:1}),R(11,10,30000),R(9,14,30000),R(20,7,30000),
+    R(15,14,38000),R(33,7,40000),R(28,14,49000),R(80,7,50000),R(36,28,72000),R(46,28,81000),R(65,28,90000),R(100,28,100000,{b:1}),
+    R(150,28,144000),R(168,28,180000),R(400,28,198000),R(600,28,295000)
+  ]},
+  smartfren: { name: 'Smartfren', color: '#e0313b', prefix: ['0881','0882','0883','0884','0885','0886','0887','0888','0889'], items: [
+    R(1,3,10000),R(6,2,12000),R(4,3,13000),R(6,3,14000,{b:1}),R(4,5,15000),R(6,7,18000),R(10,6,20000),R(20,3,21000),R(5,14,22000),
+    R(20,14,34000,{b:1}),R(7,28,35000),R(12,14,35000),R(15,10,37000),R(17,14,33000,{b:1}),R(14,28,45000,{b:1}),R(24,28,62000),R(40,14,65000),
+    R(57,28,94000),R(66,28,95000,{b:1}),R(60,30,110000,{l:'20GB + 40GB malam'}),R(90,30,136000,{l:'30GB + 60GB malam'}),R(150,28,145000),R(250,28,195000),
+    R(10,1,10000),R(7,2,13000),R(25,2,15000,{b:1}),R(7,3,15000),R(2,10,14000),R(2.5,10,15000),R(6.5,5,15000),R(10,3,15000,{b:1}),R(7,5,15000,{b:1}),
+    R(10,5,18000),R(9,7,19000),R(10,7,20000),R(12,3,20000),R(8,10,25000),R(60,3,25000,{b:1}),R(7,14,25000),R(10,14,30000,{b:1}),R(25,7,35000),
+    R(9,28,38000),R(10,28,39000),R(30,7,40000),R(40,7,43000),R(16,28,52000),R(22,28,58000),R(24,28,63000),R(30,28,67000),R(36,28,72000),R(40,28,77000),
+    R(45,28,80000,{b:1}),R(35,30,78000),R(75,28,103000),R(100,28,105000,{b:1}),R(1000,28,295000,{l:'1 TB'}),R(2000,28,490000,{l:'2 TB'})
+  ]}
+};
+
+const BUCKETS = [
+  { k:'h', label:'Harian', range:'1–3 hari', test:d=>d<=3 },
+  { k:'m', label:'Mingguan', range:'5–10 hari', test:d=>d>3&&d<=10 },
+  { k:'2m', label:'2 Mingguan', range:'14–20 hari', test:d=>d>10&&d<=20 },
+  { k:'b', label:'Bulanan', range:'28–30 hari', test:d=>d>20 }
+];
+const bucketOf = d => BUCKETS.find(b => b.test(d)).k;
+
+/* flatten + id + harga per GB */
+const ALL = [];
+for (const [pk, pv] of Object.entries(PROV)) {
+  pv.items.forEach((it, i) => { it.id = pk + i; it.pk = pk; it.pgb = it.p / it.g; it.bk = bucketOf(it.d); ALL.push(it); });
+  /* provider tanpa label best → tandai paket paling hemat (Rp/GB terendah) di tiap kelompok masa aktif */
+  if (!pv.items.some(x => x.b)) {
+    for (const b of BUCKETS) {
+      const pool = pv.items.filter(x => x.bk === b.k && !x.c && !x.k);
+      if (pool.length < 3) continue;
+      pool.reduce((a, c) => c.pgb < a.pgb ? c : a).b = 1;
+    }
+  }
+}
+
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const gbTxt = it => it.l || (it.g >= 1000 ? (it.g / 1000) + ' TB' : String(it.g).replace('.', ',') + ' GB');
+const durTxt = d => d + ' Hari';
+const fmtWA = w => '0' + w.slice(2).replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== state ===== */
+const st = { prov: 'all', dur: 'all', price: 'all', sort: 'dur', recDur: 'h', recGb: 5, recMode: 'price' };
+try { const s = JSON.parse(localStorage.getItem('ks-filter') || '{}'); Object.assign(st, s); } catch (e) {}
+const save = () => { try { localStorage.setItem('ks-filter', JSON.stringify(st)); } catch (e) {} };
+
+function chipRow(el, opts, key, onChange) {
+  el.innerHTML = opts.map(o => `<button type="button" class="chip" data-v="${o.v}" aria-pressed="${String(st[key]) === String(o.v)}">${o.t}</button>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    st[key] = isNaN(b.dataset.v) || b.dataset.v === '' ? b.dataset.v : Number(b.dataset.v);
+    el.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    save(); onChange();
+  };
+}
+
+/* ===== rekomendasi ===== */
+function renderRecs() {
+  const b = BUCKETS.find(x => x.k === st.recDur);
+  let list = ALL.filter(it => !it.c && it.bk === st.recDur && it.g >= st.recGb);
+  list.sort(st.recMode === 'pgb' ? (a, z) => a.pgb - z.pgb || a.p - z.p : (a, z) => a.p - z.p || z.g - a.g);
+  /* maksimal 1 paket per provider supaya terlihat provider mana yang paling murah */
+  const seen = new Set(); list = list.filter(it => !seen.has(it.pk) && seen.add(it.pk)).slice(0, 6);
+  $('#recs').innerHTML = list.length ? list.map((it, i) => `
+    <button type="button" class="rec" data-id="${it.id}">
+      <span class="rank">${i + 1}</span>
+      <span style="min-width:0">
+        <span class="t" style="display:block">${PROV[it.pk].name} · ${esc(gbTxt(it))}</span>
+        <span class="m" style="display:block">${it.n ? esc(it.n) + ' · ' : ''}${durTxt(it.d)} · ${rp(it.pgb)}/GB</span>
+        <span class="p num" style="display:block">${rp(it.p)}</span>
+      </span>
+    </button>`).join('') : `<div class="empty">Belum ada paket ${b.label.toLowerCase()} dengan kuota minimal ${st.recGb} GB. Coba turunkan kuotanya.</div>`;
+}
+
+/* ===== katalog ===== */
+function renderTabs() {
+  const tabs = [{ k:'all', name:'Semua', color:'#15201c' }, ...Object.entries(PROV).map(([k, v]) => ({ k, name:v.name, color:v.color }))];
+  $('#tabs').innerHTML = tabs.map(t => `<button type="button" role="tab" class="tab" data-k="${t.k}" aria-selected="${st.prov === t.k}"><span class="dot" style="background:${t.color}"></span>${t.name}</button>`).join('');
+  $('#tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; st.prov = b.dataset.k; save(); renderTabs(); renderCatalog(); };
+}
+
+function card(it) {
+  const pv = PROV[it.pk];
+  const q = gbTxt(it);
+  return `<button type="button" class="card${it.c ? ' closed' : ''}" data-id="${it.id}" ${it.c ? 'aria-disabled="true"' : ''}>
+    <span class="pv"><span class="dot" style="background:${pv.color}"></span>${pv.name}${it.c ? '<span class="badge off">Kosong</span>' : it.k ? '<span class="badge warn">Cek</span>' : it.b ? '<span class="badge">Best</span>' : ''}</span>
+    <span class="q num${q.length > 8 ? ' long' : ''}">${esc(q)}</span>
+    <span class="sn">${it.n ? esc(it.n) : ''}</span>
+    <span class="d">${durTxt(it.d)}</span>
+    <span class="pr num">${rp(it.p)}</span>
+    <span class="pg num">${rp(it.pgb)}/GB</span>
+  </button>`;
+}
+
+function renderCatalog() {
+  let list = ALL.filter(it => st.prov === 'all' || it.pk === st.prov);
+  if (st.dur !== 'all') list = list.filter(it => it.bk === st.dur);
+  if (st.price !== 'all') { const [lo, hi] = st.price.split('-').map(Number); list = list.filter(it => it.p >= lo && it.p <= hi); }
+  const sorters = {
+    dur: (a, z) => a.d - z.d || a.p - z.p || z.g - a.g,
+    price: (a, z) => a.p - z.p || a.d - z.d,
+    pgb: (a, z) => a.pgb - z.pgb || a.p - z.p,
+    gb: (a, z) => z.g - a.g || a.p - z.p
+  };
+  list.sort((a, z) => (a.c || 0) - (z.c || 0) || sorters[st.sort](a, z));
+  $('#count').textContent = list.length + ' paket';
+  if (!list.length) { $('#catalog').innerHTML = '<div class="none">Tidak ada paket yang cocok. Coba ubah filter masa aktif atau harga.</div>'; return; }
+  if (st.sort === 'dur') {
+    const groups = new Map();
+    list.forEach(it => { if (!groups.has(it.d)) groups.set(it.d, []); groups.get(it.d).push(it); });
+    $('#catalog').innerHTML = [...groups].map(([d, items]) => `<div class="group"><h3>${durTxt(d)} <small>${items.length} paket</small></h3><div class="grid">${items.map(card).join('')}</div></div>`).join('');
+  } else {
+    $('#catalog').innerHTML = `<div class="group"><div class="grid">${list.map(card).join('')}</div></div>`;
+  }
+}
+
+/* ===== order / struk ===== */
+const PAY = ['Transfer Bank', 'E-Wallet', 'QRIS'];
+const PAY_INFO = {
+  'Transfer Bank': 'Tersedia: BSI, SeaBank, blu',
+  'E-Wallet': 'Tersedia: DANA, ShopeePay, OVO, GoPay',
+  'QRIS': 'Kode QRIS akan dikirim admin melalui WhatsApp'
+};
+let cur = null, pay = PAY[0], orderNo = '';
+const dlg = $('#order');
+
+function newOrderNo() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return 'KS' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + Math.floor(1000 + Math.random() * 9000);
+}
+function cleanNum(v) { let n = v.replace(/\D/g, ''); if (n.startsWith('62')) n = '0' + n.slice(2); return n; }
+
+/* forWA = true: badan struk dibungkus ``` supaya di WhatsApp tampil huruf monospace dan judulnya tetap di tengah */
+function buildStruk(forWA) {
+  const num = cleanNum($('#ord-num').value);
+  const name = $('#ord-name').value.trim();
+  const d = new Date();
+  const tgl = d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+  const line = '------------------------------';
+  const center = s => ' '.repeat(Math.max(0, Math.floor((line.length - s.length) / 2))) + s;
+  const rows = [
+    line,
+    center('STRUK PESANAN'),
+    line,
+    'No. Order : ' + orderNo,
+    'Tanggal   : ' + tgl,
+    line,
+    'Provider  : ' + PROV[cur.pk].name,
+    'Paket     : ' + (cur.n ? cur.n + ' ' : '') + gbTxt(cur),
+    'Masa aktif: ' + durTxt(cur.d),
+    'No. Tujuan: ' + (num || '-'),
+    'Pemesan   : ' + (name || '-'),
+    'Bayar via : ' + pay,
+    ...(cur.k ? ['Catatan   : Best Deal, cek nomor'] : []),
+    line,
+    'TOTAL     : ' + rp(cur.p),
+    line
+  ];
+  const body = rows.join('\n');
+  const closing = 'Halo kak, saya mau order paket di atas. Mohon info pembayarannya.';
+  return (forWA ? '```\n' + body + '\n```' : body) + '\n\n' + closing;
+}
+
+function validate() {
+  const num = cleanNum($('#ord-num').value);
+  const hint = $('#ord-num-hint');
+  let ok = /^08\d{8,11}$/.test(num);
+  hint.className = 'hint';
+  if (!num) hint.textContent = 'Pastikan nomornya benar ya, kuota tidak bisa dipindah.';
+  else if (!ok) { hint.textContent = 'Nomor belum lengkap. Contoh: 081234567890'; hint.className = 'hint err'; }
+  else {
+    const match = Object.entries(PROV).find(([, v]) => v.prefix.includes(num.slice(0, 4)));
+    if (match && !PROV[cur.pk].prefix.includes(num.slice(0, 4))) {
+      hint.textContent = `Nomor ini sepertinya ${match[1].name}, bukan ${PROV[cur.pk].name}. Cek lagi ya.`; hint.className = 'hint warn';
+    } else { hint.textContent = 'Nomor siap ✓'; }
+  }
+  return ok;
+}
+
+function refreshOrder() {
+  const ok = validate();
+  const txt = buildStruk(true);
+  $('#ord-struk').textContent = buildStruk(false);
+  const send = $('#ord-send');
+  send.href = 'https://wa.me/' + STORE.wa + '?text=' + encodeURIComponent(txt);
+  send.setAttribute('aria-disabled', String(!ok));
+}
+
+function openOrder(id) {
+  cur = ALL.find(x => x.id === id);
+  if (!cur || cur.c) return;
+  orderNo = newOrderNo();
+  $('#ord-pv').textContent = PROV[cur.pk].name + ' · ' + durTxt(cur.d) + (cur.k ? ' · Perlu cek nomor dulu' : '');
+  $('#ord-pkg').textContent = (cur.n ? cur.n + ' ' : '') + gbTxt(cur);
+  $('#ord-price').textContent = rp(cur.p);
+  refreshOrder();
+  dlg.showModal();
+  setTimeout(() => $('#ord-num').focus(), 50);
+}
+
+function renderPay() {
+  $('#ord-pay').innerHTML = PAY.map(p => `<button type="button" class="chip" data-v="${p}" aria-pressed="${p === pay}">${p}</button>`).join('');
+  $('#ord-pay-hint').textContent = PAY_INFO[pay];
+}
+$('#ord-pay').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; pay = b.dataset.v; renderPay(); refreshOrder(); };
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2200); }
+async function copy(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch (e) { toast('Gagal menyalin, tahan teksnya lalu salin manual'); }
+}
+
+/* ===== wiring ===== */
+document.addEventListener('click', e => {
+  const c = e.target.closest('.card, .rec');
+  if (c && c.dataset.id) openOrder(c.dataset.id);
+});
+$('#ord-close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#ord-num').addEventListener('input', refreshOrder);
+$('#ord-name').addEventListener('input', refreshOrder);
+$('#ord-form').addEventListener('submit', e => e.preventDefault());
+$('#ord-send').addEventListener('click', e => { if (!validate()) { e.preventDefault(); $('#ord-num').focus(); } });
+$('#ord-copy').onclick = () => copy(buildStruk(true), 'Struk disalin');
+$('#copy-wa').onclick = () => copy(fmtWA(STORE.wa), 'Nomor WhatsApp disalin');
+
+$('#hdr-wa').href = 'https://wa.me/' + STORE.wa + '?text=' + encodeURIComponent('Halo ' + STORE.name.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()) + ', saya mau tanya paket kuota.');
+$('#ft-wa').textContent = fmtWA(STORE.wa);
+
+chipRow($('#rec-dur'), BUCKETS.map(b => ({ v:b.k, t:b.label })), 'recDur', renderRecs);
+chipRow($('#rec-gb'), [1,5,10,20,50,100].map(g => ({ v:g, t:g + ' GB+' })), 'recGb', renderRecs);
+chipRow($('#rec-mode'), [{ v:'price', t:'Harga termurah' }, { v:'pgb', t:'Paling hemat per GB' }], 'recMode', renderRecs);
+chipRow($('#f-dur'), [{ v:'all', t:'Semua durasi' }, ...BUCKETS.map(b => ({ v:b.k, t:b.label }))], 'dur', renderCatalog);
+$('#f-price').value = st.price; $('#f-sort').value = st.sort;
+$('#f-price').onchange = e => { st.price = e.target.value; save(); renderCatalog(); };
+$('#f-sort').onchange = e => { st.sort = e.target.value; save(); renderCatalog(); };
+
+renderPay(); renderTabs(); renderRecs(); renderCatalog();
+</script>
+
+</body>
+</html>
